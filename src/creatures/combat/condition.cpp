@@ -1486,14 +1486,14 @@ void ConditionManaShield::addCondition(std::shared_ptr<Creature> creature, const
 	}
 }
 
-bool ConditionManaShield::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+bool ConditionManaShield::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_MANASHIELD) {
 		return propStream.read<uint32_t>(manaShield);
 	}
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionManaShield::serialize(PropWriteStream & propWriteStream) {
+void ConditionManaShield::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	propWriteStream.write<uint8_t>(CONDITIONATTR_MANASHIELD);
@@ -1544,7 +1544,7 @@ void ConditionSoul::addCondition(std::shared_ptr<Creature> creature, const std::
 	}
 }
 
-bool ConditionSoul::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+bool ConditionSoul::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_SOULGAIN) {
 		return propStream.read<uint32_t>(soulGain);
 	} else if (attr == CONDITIONATTR_SOULTICKS) {
@@ -1553,7 +1553,7 @@ bool ConditionSoul::unserializeProp(ConditionAttr_t attr, PropStream & propStrea
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionSoul::serialize(PropWriteStream & propWriteStream) {
+void ConditionSoul::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	propWriteStream.write<uint8_t>(CONDITIONATTR_SOULGAIN);
@@ -1649,7 +1649,7 @@ bool ConditionDamage::setParam(ConditionParam_t param, int32_t value) {
 	return ret;
 }
 
-bool ConditionDamage::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+bool ConditionDamage::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_DELAYED) {
 		uint8_t value;
 		if (!propStream.read<uint8_t>(value)) {
@@ -1677,7 +1677,7 @@ bool ConditionDamage::unserializeProp(ConditionAttr_t attr, PropStream & propStr
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionDamage::serialize(PropWriteStream & propWriteStream) {
+void ConditionDamage::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	propWriteStream.write<uint8_t>(CONDITIONATTR_DELAYED);
@@ -1827,7 +1827,7 @@ bool ConditionDamage::executeCondition(const std::shared_ptr<Creature> &creature
 	return Condition::executeCondition(creature, interval);
 }
 
-bool ConditionDamage::getNextDamage(int32_t & damage) {
+bool ConditionDamage::getNextDamage(int32_t &damage) {
 	if (periodDamage != 0) {
 		damage = periodDamage;
 		return true;
@@ -1990,7 +1990,7 @@ std::shared_ptr<Condition> ConditionDamage::clone() const {
 ConditionDamage::ConditionDamage(ConditionId_t intiId, ConditionType_t initType, bool initBuff, uint32_t initSubId) :
 	Condition(intiId, initType, 0, initBuff, initSubId) { }
 
-void ConditionDamage::generateDamageList(int32_t amount, int32_t start, std::list<int32_t> & list) {
+void ConditionDamage::generateDamageList(int32_t amount, int32_t start, std::list<int32_t> &list) {
 	amount = std::abs(amount);
 	int32_t sum = 0;
 	double x1, x2;
@@ -2356,7 +2356,7 @@ void ConditionSpeed::setFormulaVars(float NewMina, float NewMinb, float NewMaxa,
 	this->maxb = NewMaxb;
 }
 
-void ConditionSpeed::getFormulaValues(int32_t var, int32_t & min, int32_t & max) const {
+void ConditionSpeed::getFormulaValues(int32_t var, int32_t &min, int32_t &max) const {
 	int32_t difference = var - 40;
 	min = mina * difference + minb;
 	max = maxa * difference + maxb;
@@ -2378,7 +2378,29 @@ bool ConditionSpeed::setParam(ConditionParam_t param, int32_t value) {
 	return true;
 }
 
-bool ConditionSpeed::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+void ConditionSpeed::getFormulaValues(int32_t var, int32_t &min, int32_t &max) const {
+	int32_t difference = var - 40;
+	min = mina * difference + minb;
+	max = maxa * difference + maxb;
+}
+
+bool ConditionSpeed::setParam(ConditionParam_t param, int32_t value) {
+	Condition::setParam(param, value);
+	if (param != CONDITION_PARAM_SPEED) {
+		return false;
+	}
+
+	speedDelta = value;
+
+	if (value > 0) {
+		conditionType = CONDITION_HASTE;
+	} else {
+		conditionType = CONDITION_PARALYZE;
+	}
+	return true;
+}
+
+bool ConditionSpeed::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_SPEEDDELTA) {
 		return propStream.read<int32_t>(speedDelta);
 	} else if (attr == CONDITIONATTR_FORMULA_MINA) {
@@ -2393,7 +2415,7 @@ bool ConditionSpeed::unserializeProp(ConditionAttr_t attr, PropStream & propStre
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionSpeed::serialize(PropWriteStream & propWriteStream) {
+void ConditionSpeed::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	propWriteStream.write<uint8_t>(CONDITIONATTR_SPEEDDELTA);
@@ -2543,14 +2565,14 @@ void ConditionOutfit::setLazyMonsterOutfit(const std::string &monsterName) {
 	this->monsterName = monsterName;
 }
 
-bool ConditionOutfit::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+bool ConditionOutfit::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_OUTFIT) {
 		return propStream.read<Outfit_t>(outfit);
 	}
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionOutfit::serialize(PropWriteStream & propWriteStream) {
+void ConditionOutfit::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	propWriteStream.write<uint8_t>(CONDITIONATTR_OUTFIT);
@@ -2705,7 +2727,7 @@ bool ConditionLight::setParam(ConditionParam_t param, int32_t value) {
 	}
 }
 
-bool ConditionLight::unserializeProp(ConditionAttr_t attr, PropStream & propStream) {
+bool ConditionLight::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_LIGHTCOLOR) {
 		uint32_t value;
 		if (!propStream.read<uint32_t>(value)) {
@@ -2730,7 +2752,7 @@ bool ConditionLight::unserializeProp(ConditionAttr_t attr, PropStream & propStre
 	return Condition::unserializeProp(attr, propStream);
 }
 
-void ConditionLight::serialize(PropWriteStream & propWriteStream) {
+void ConditionLight::serialize(PropWriteStream &propWriteStream) {
 	Condition::serialize(propWriteStream);
 
 	// TODO: color and level could be serialized as 8-bit if we can retain backwards
