@@ -108,9 +108,17 @@ bool House::tryTransferOwnership(const std::shared_ptr<Player> &player, bool ser
 	return transferSuccess;
 }
 
-bool House::setOwner(uint32_t guid, bool updateDatabase /* = true*/, const std::shared_ptr<Player> &player /* = nullptr*/) {
-	if (isLoaded && owner == guid) {
-		return true;
+void House::setOwner(uint32_t guid, bool updateDatabase /* = true*/, const std::shared_ptr<Player> &player /* = nullptr*/) {
+	const auto worldId = static_cast<uint32_t>(g_game().worlds().getCurrentWorld()->id);
+
+	if (updateDatabase && owner != guid) {
+		Database &db = Database::getInstance();
+
+		const std::string query = fmt::format(
+			"UPDATE `houses` SET `owner` = {}, `new_owner` = -1, `paid` = 0, `bidder` = 0, `bidder_name` = '', `highest_bid` = 0, `internal_bid` = 0, `bid_end_date` = 0, `state` = {} WHERE `id` = {} AND `world_id` = {}",
+			guid, guid > 0 ? 2 : 0, id, worldId
+		);
+		db.executeQuery(query);
 	}
 
 	Database &db = Database::getInstance();
