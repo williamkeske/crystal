@@ -2378,28 +2378,6 @@ bool ConditionSpeed::setParam(ConditionParam_t param, int32_t value) {
 	return true;
 }
 
-void ConditionSpeed::getFormulaValues(int32_t var, int32_t &min, int32_t &max) const {
-	int32_t difference = var - 40;
-	min = mina * difference + minb;
-	max = maxa * difference + maxb;
-}
-
-bool ConditionSpeed::setParam(ConditionParam_t param, int32_t value) {
-	Condition::setParam(param, value);
-	if (param != CONDITION_PARAM_SPEED) {
-		return false;
-	}
-
-	speedDelta = value;
-
-	if (value > 0) {
-		conditionType = CONDITION_HASTE;
-	} else {
-		conditionType = CONDITION_PARALYZE;
-	}
-	return true;
-}
-
 bool ConditionSpeed::unserializeProp(ConditionAttr_t attr, PropStream &propStream) {
 	if (attr == CONDITIONATTR_SPEEDDELTA) {
 		return propStream.read<int32_t>(speedDelta);
